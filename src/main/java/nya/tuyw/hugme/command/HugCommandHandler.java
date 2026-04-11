@@ -22,16 +22,21 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 import nya.tuyw.hugme.HugMe;
 import nya.tuyw.hugme.animation.HugAnimationEnum;
 import nya.tuyw.hugme.network.HugRenderPayload;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 @Mod.EventBusSubscriber(modid = HugMe.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class HugCommandHandler {
-    private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1, new ThreadFactory() {
+        @Override
+        public Thread newThread(@NotNull Runnable r) {
+            Thread thread = new Thread(r);
+            thread.setDaemon(true);
+            return thread;
+        }
+    });
     private static final long REQUEST_TIMEOUT_S = 60;
     private static final short AnimTick = 20 * 6;
 
